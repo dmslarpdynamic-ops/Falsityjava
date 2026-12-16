@@ -24,12 +24,21 @@ jobs:
         with:
           gradle-version: 8.1.1
 
+      - name: Unzip project if uploaded as a zip
+        run: |
+          if [ -z "$(find . -name build.gradle | head -n 1)" ]; then
+            for z in $(find . -maxdepth 2 -name "*.zip"); do
+              echo "Unzipping $z"
+              unzip -oq "$z" -d _project
+            done
+          fi
+
       - name: Locate project
         id: locate
         run: |
           FILE=$(find . -name build.gradle | head -n 1)
           if [ -z "$FILE" ]; then
-            echo "::error::build.gradle not found. Upload the project files (build.gradle, settings.gradle, gradle.properties, src/) to the repo."
+            echo "::error::build.gradle not found. Upload falsity-java-source.zip to the repo."
             exit 1
           fi
           echo "dir=$(dirname "$FILE")" >> "$GITHUB_OUTPUT"
